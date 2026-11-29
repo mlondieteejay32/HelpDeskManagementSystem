@@ -17,31 +17,34 @@ public class Ticket
     public DateTime? ResolvedAt { get; set; }
 
     //CONSTRUCTOR
-    [SetsRequiredMembers]
-    public Ticket(string title, string description, string submittedByUserId)
+    // CONSTRUCTOR
+[SetsRequiredMembers]
+public Ticket(string title, string description, string submittedByUserId)
+{
+    // VALIDATION RULES
+    ArgumentException.ThrowIfNullOrWhiteSpace(title);
+
+    if (title.Length > 100)
     {
-        this.Title = title;
-        this.Description = description;
-        this.SubmittedByUserId = submittedByUserId;
-
-        CreatedAt = DateTime.UtcNow;
-        Status = TicketStatus.Open;
-        Priority = TicketPriority.Medium;
-
-        //VALIDATION RULES
-        ArgumentException.ThrowIfNullOrWhiteSpace(title);           //CANNOT EXCEED 100 CHARACTERS
-        if (title.Length > 100)
-        {
-            throw new ArgumentException("Title cannot exceed 100 characters.");
-        }
-        ArgumentException.ThrowIfNullOrWhiteSpace(description);     //CANNOT EXCEED 2000 CHARACTERS
-        if (description.Length > 2000)
-        {
-            throw new ArgumentException("Description cannot exceed 2000 characters.");
-        }
-        ArgumentException.ThrowIfNullOrWhiteSpace(submittedByUserId);
-
+        throw new ArgumentException("Title cannot exceed 100 characters.");
     }
 
-    
+    ArgumentException.ThrowIfNullOrWhiteSpace(description);
+
+    if (description.Length > 2000)
+    {
+        throw new ArgumentException("Description cannot exceed 2000 characters.");
+    }
+
+    ArgumentException.ThrowIfNullOrWhiteSpace(submittedByUserId);
+
+    // ASSIGN VALUES
+    Title = title;
+    Description = description;
+    SubmittedByUserId = submittedByUserId;
+
+    CreatedAt = DateTime.UtcNow;
+    Status = TicketStatus.Open;
+    Priority = TicketPriority.Medium;
+}
 }

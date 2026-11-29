@@ -1,8 +1,21 @@
+using HelpDesk.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+var connectionString = builder.Configuration.GetConnectionString("HelpDeskDatabase")
+    ?? throw new InvalidOperationException(
+        "Connection string 'HelpDeskDatabase' was not found."
+    );
+
+builder.Services.AddDbContext<HelpDeskDbContext>(options =>
+    options.UseMySQL(connectionString)
+);
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
