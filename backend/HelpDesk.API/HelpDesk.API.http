@@ -1,6 +1,7 @@
 ### Create a new ticket
 POST http://localhost:5259/api/tickets
-Content-type: application/json
+Content-Type: application/json
+
 {
     "title": "Computer won't start",
     "description": "My office computer does not power on.",
@@ -8,3 +9,6 @@ Content-type: application/json
 }
 
 ###
+
+### Get all tickets
+GET http://localhost:5259/api/tickets

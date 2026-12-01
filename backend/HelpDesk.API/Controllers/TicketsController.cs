@@ -32,4 +32,15 @@ public class TicketsController : ControllerBase
 
         return Created($"/api/tickets/{ticket.Id}", ticket);    //Returns a 201 Created when successful
     }
+
+    [HttpGet]                   //Makes method repond to HTTP GET requests
+    public async Task<ActionResult<IEnumerable<Ticket>>> GetTickets()      //Retrieves tickets
+    {
+        var tickets = await _context.Tickets            //Accesses the Ticket table through Entity Framework
+            .AsNoTracking()                             //Avoids tracking retirieved records when i only need to read them
+            .ToListAsync();                             //Retrieves all tickets and converts them into a list
+
+        return Ok(tickets);
+    }
+
 }
