@@ -43,4 +43,17 @@ public class TicketsController : ControllerBase
         return Ok(tickets);
     }
 
+    [HttpGet("{id:int}")]                   //Makes method repond to HTTP GET requests //Maps GET requests with an int ID
+    public async Task<ActionResult<Ticket>> GetTicketById(int id)      //Retrieves tickets
+    {
+        var ticket = await _context.Tickets            //Accesses the Ticket table through Entity Framework
+            .AsNoTracking()                             //Avoids tracking retirieved records when i only need to read them
+            .FirstOrDefaultAsync(t => t.Id == id);      //Finds the 1st matching ticket, or returns null
+        if (ticket == null)
+        {
+            return NotFound();                          //Returns HTTP 404 if the tickets doesn't exist
+        }
+
+        return Ok(ticket);                              //Returns HTTP 200 with the ticket data if found
+    }
 }

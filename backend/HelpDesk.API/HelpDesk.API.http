@@ -12,3 +12,13 @@ Content-Type: application/json
 
 ### Get all tickets
 GET http://localhost:5259/api/tickets
+
+###
+
+###Get ticket by ID - existing ticket
+GET http://localhost:5259/api/tickets/1
+
+###
+
+###Get ticket by ID - non-existing ticket
+GET http://localhost:5259/api/tickets/999
