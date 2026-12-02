@@ -22,3 +22,13 @@ GET http://localhost:5259/api/tickets/1
 
 ###Get ticket by ID - non-existing ticket
 GET http://localhost:5259/api/tickets/999
+
+###
+
+### Update ticket status
+PUT http://localhost:5259/api/tickets/1/status
+Content-Type: application/json
+
+{
+    "status": 1
+}

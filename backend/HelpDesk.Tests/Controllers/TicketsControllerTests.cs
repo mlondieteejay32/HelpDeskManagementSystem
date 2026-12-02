@@ -3,6 +3,8 @@ using HelpDesk.Core.Entities;
 using HelpDesk.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using HelpDesk.API.Contracts.Tickets;
+using HelpDesk.Core.Enums;
 
 namespace HelpDesk.Tests.Controllers;
 
@@ -85,5 +87,92 @@ public class TicketControllerTests
 
         //Assert
         Assert.IsType<NotFoundResult>(result.Result);
+    }
+
+    //The API returns 204 and the ticket's status is actually updated in the database
+    [Fact]
+    public async Task UpdateTicketStatus_ShouldUpdateStatus_WhenTicketExists()           
+    {
+        //Arrange 
+        using var context = CreateContext();
+        
+        var ticket = new Ticket(
+            "Email problem",
+            "Can't access email.",
+            "USER001"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketStatusRequest
+        {
+            Status = TicketStatus.Resolved
+        };
+
+        //Act
+        var result = await controller.UpdateTicketStatus(ticket.Id, request);
+
+        //Assert
+        Assert.IsType<NoContentResult>(result);
+
+        context.ChangeTracker.Clear(); // Clear the change tracker to ensure we get a fresh copy from the database
+
+        var updateTicket = await context.Tickets.FirstAsync(t => t.Id == ticket.Id);
+
+        Assert.Equal(TicketStatus.Resolved, updateTicket.Status);
+    }
+
+    //The API must no update a ticket that cannot be found.
+    [Fact]
+    public async Task UpdateTicketStatus_ShouldReturnNotFound_WhenTicketDoesNotExist()
+    {
+        //Arrange
+        using var context = CreateContext();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketStatusRequest
+        {
+            Status = TicketStatus.Resolved
+        };
+
+        //Act
+        var result = await controller.UpdateTicketStatus(999, request);
+
+        //Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    //A numeric value that is not defined in my TicketStatus enum must be rejected with HTTP 400.
+    [Fact]
+    public async Task UpdateTicketStatus_ShouldReturnBadRequest_WhenStatusIsNotProvided()
+    {
+        //Arrange
+        using var context = CreateContext();
+        
+        var ticket = new Ticket(
+            "Email problem",
+            "Can't access email.",
+            "USER001"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketStatusRequest
+        {
+            Status = (TicketStatus)999 // Invalid status value
+        };
+
+        //Act
+        var result = await controller.UpdateTicketStatus(ticket.Id, request);
+
+        //Assert
+        Assert.IsType<BadRequestObjectResult>(result);
     }
 }

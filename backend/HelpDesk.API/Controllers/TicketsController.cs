@@ -3,6 +3,7 @@ using HelpDesk.Core.Entities;
 using HelpDesk.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using HelpDesk.Core.Enums;
 
 namespace HelpDesk.API.Controllers;
 
@@ -55,5 +56,32 @@ public class TicketsController : ControllerBase
         }
 
         return Ok(ticket);                              //Returns HTTP 200 with the ticket data if found
+    }
+
+    [HttpPut("{id:int}/status")]
+    public async Task<IActionResult> UpdateTicketStatus(int id, UpdateTicketStatusRequest request)
+    {
+        //Find the ticket
+        var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+        //Check if Ticket is null
+        if (ticket == null)
+        {
+            return NotFound();                          //Returns HTTP 404 if the tickets doesn't exist
+        }
+
+        //Validate the requested status
+        if (request.Status == null || !Enum.IsDefined(typeof(TicketStatus), request.Status.Value))
+        {
+            return BadRequest("Invalid ticket status.");          
+        }   
+
+        //Update the ticket status
+        ticket.Status = request.Status.Value;
+
+        //Save changes to the Database
+        await _context.SaveChangesAsync();
+
+        return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
     }
 }
