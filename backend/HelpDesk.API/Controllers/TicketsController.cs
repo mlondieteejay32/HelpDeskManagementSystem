@@ -112,4 +112,31 @@ public class TicketsController : ControllerBase
 
         return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
     }
+
+    [HttpPut("{id:int}/assign")]
+    public async Task<IActionResult> AssignTicket(int id, AssignTicketRequest request)
+    {
+        //Finf the ticket
+        var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+        //Check if Ticket exists
+        if (ticket == null)
+        {
+            return NotFound();                          //Returns HTTP 404 if the tickets doesn't exist 
+        }
+
+        //Validate the assigned staff ID
+        if (string.IsNullOrWhiteSpace(request.AssignedToUserId))        //Rejects an empty staff ID
+        {
+            return BadRequest("Assigned staff ID is required.");          
+        }
+
+        //Assign the ticket
+        ticket.AssignedToUserId = request.AssignedToUserId;
+
+        //Save changes to the Database
+        await _context.SaveChangesAsync();
+
+        return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
+    }
 }

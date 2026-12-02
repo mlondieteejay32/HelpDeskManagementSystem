@@ -258,4 +258,87 @@ public class TicketControllerTests
         // Assert
         Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task AssignTicket_ShouldAssignStaff_WhenTicketExists()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var ticket = new Ticket(
+            "Computer will not start",
+            "The computer does not turn on.",
+            "user123"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new AssignTicketRequest
+        {
+            AssignedToUserId = "STAFF001"
+        };
+
+        // Act
+        var result = await controller.AssignTicket(ticket.Id, request);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        context.ChangeTracker.Clear();
+
+        var updatedTicket = await context.Tickets.FindAsync(ticket.Id);
+
+        Assert.Equal("STAFF001", updatedTicket!.AssignedToUserId);
+    }
+
+    [Fact]
+    public async Task AssignTicket_ShouldReturnNotFound_WhenTicketDoesNotExist()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new TicketsController(context);
+
+        var request = new AssignTicketRequest
+        {
+            AssignedToUserId = "STAFF001"
+        };
+
+        // Act
+        var result = await controller.AssignTicket(999, request);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task AssignTicket_ShouldReturnBadRequest_WhenStaffIdIsEmpty()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var ticket = new Ticket(
+            "Computer will not start",
+            "The computer does not turn on.",
+            "user123"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new AssignTicketRequest
+        {
+            AssignedToUserId = " "
+        };
+
+        // Act
+        var result = await controller.AssignTicket(ticket.Id, request);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
 }
