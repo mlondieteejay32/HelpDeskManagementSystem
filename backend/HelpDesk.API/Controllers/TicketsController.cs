@@ -84,4 +84,32 @@ public class TicketsController : ControllerBase
 
         return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
     }
+
+    [HttpPut("{id:int}/priority")]                      //Defines the endpoint
+    public async Task<IActionResult> UpdateTicketPriority(int id, UpdateTicketPriorityRequest request)
+    {
+        //Find the ticket
+        var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+        //Check if Ticket exists
+        if (ticket == null)
+        {
+            return NotFound();                          //Returns HTTP 404 if the tickets doesn't exist
+        }
+
+        //Validate the requested priority
+        //Enum.IsDefined - checks that the provided priority is valid
+        if (request.Priority == null || !Enum.IsDefined(typeof(TicketPriority), request.Priority.Value))
+        {
+            return BadRequest("Invalid ticket priority.");          
+        }   
+
+        //Update the ticket priority
+        ticket.Priority = request.Priority.Value;
+
+        //Save changes to the Database
+        await _context.SaveChangesAsync();
+
+        return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
+    }
 }

@@ -175,4 +175,87 @@ public class TicketControllerTests
         //Assert
         Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task UpdateTicketPriority_ShouldUpdatePriority_WhenTicketExists()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var ticket = new Ticket(
+            "Computer will not start",
+            "The computer does not turn on.",
+            "user123"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketPriorityRequest
+        {
+            Priority = TicketPriority.Critical
+        };
+
+        // Act
+        var result = await controller.UpdateTicketPriority(ticket.Id, request);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        context.ChangeTracker.Clear();
+
+        var updatedTicket = await context.Tickets.FindAsync(ticket.Id);
+
+        Assert.Equal(TicketPriority.Critical, updatedTicket!.Priority);
+    }
+
+    [Fact]
+    public async Task UpdateTicketPriority_ShouldReturnNotFound_WhenTicketDoesNotExist()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketPriorityRequest
+        {
+            Priority = TicketPriority.High
+        };
+
+        // Act
+        var result = await controller.UpdateTicketPriority(999, request);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task UpdateTicketPriority_ShouldReturnBadRequest_WhenPriorityIsInvalid()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var ticket = new Ticket(
+            "Computer will not start",
+            "The computer does not turn on.",
+            "user123"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketPriorityRequest
+        {
+            Priority = (TicketPriority)999
+        };
+
+        // Act
+        var result = await controller.UpdateTicketPriority(ticket.Id, request);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
 }
