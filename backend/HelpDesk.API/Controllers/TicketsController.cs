@@ -139,4 +139,26 @@ public class TicketsController : ControllerBase
 
         return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
     }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateTicket(int id, UpdateTicketRequest request)
+    {
+        //Find the ticket
+        var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+        //Check if Ticket exists
+        if (ticket == null)
+        {
+            return NotFound();                          //Returns HTTP 404 if the tickets doesn't exist 
+        }
+
+        //Update the ticket
+        ticket.Title = request.Title;
+        ticket.Description = request.Description;
+
+        //Save changes to the Database
+        await _context.SaveChangesAsync();
+
+        return NoContent();                             //Returns HTTP 204 No Content to indicate successful update
+    }
 }

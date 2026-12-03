@@ -341,4 +341,106 @@ public class TicketControllerTests
         // Assert
         Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task UpdateTicket_ShouldUpdateDetails_WhenTicketExists()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var ticket = new Ticket(
+            "Old title",
+            "Old description",
+            "USER001"
+        );
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketRequest
+        {
+            Title = "Updated title",
+            Description = "Updated description"
+        };
+
+        // Act
+        var result = await controller.UpdateTicket(ticket.Id, request);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        context.ChangeTracker.Clear();
+
+        var updatedTicket = await context.Tickets.FindAsync(ticket.Id);
+
+        Assert.NotNull(updatedTicket);
+        Assert.Equal("Updated title", updatedTicket.Title);
+        Assert.Equal("Updated description", updatedTicket.Description);
+    }
+
+    [Fact]
+    public async Task UpdateTicket_ShouldReturnNotFound_WhenTicketDoesNotExist()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketRequest
+        {
+            Title = "Updated title",
+            Description = "Updated description"
+        };
+
+        // Act
+        var result = await controller.UpdateTicket(999, request);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task UpdateTicket_ShouldPreserveOtherProperties_WhenUpdatingDetails()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var ticket = new Ticket(
+            "Old title",
+            "Old description",
+            "USER001"
+        )
+        {
+            Status = TicketStatus.InProgress,
+            Priority = TicketPriority.Critical,
+            AssignedToUserId = "STAFF001"
+        };
+
+        context.Tickets.Add(ticket);
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        var request = new UpdateTicketRequest
+        {
+            Title = "New title",
+            Description = "New description"
+        };
+
+        // Act
+        var result = await controller.UpdateTicket(ticket.Id, request);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        context.ChangeTracker.Clear();
+
+        var updatedTicket = await context.Tickets.FindAsync(ticket.Id);
+
+        Assert.NotNull(updatedTicket);
+        Assert.Equal(TicketStatus.InProgress, updatedTicket.Status);
+        Assert.Equal(TicketPriority.Critical, updatedTicket.Priority);
+        Assert.Equal("STAFF001", updatedTicket.AssignedToUserId);
+    }
 }
