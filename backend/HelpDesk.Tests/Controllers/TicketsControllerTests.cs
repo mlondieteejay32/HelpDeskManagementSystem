@@ -206,6 +206,42 @@ public class TicketControllerTests
         Assert.Equal("STAFF001", tickets.First().AssignedToUserId);
     }
 
+    [Fact]
+    public async Task GetTickets_ShouldReturnBadRequest_WhenStatusIsInvalid()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new TicketsController(context);
+
+        // Act
+        var result = await controller.GetTickets(
+            (TicketStatus)999,
+            null,
+            null
+        );
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetTickets_ShouldReturnBadRequest_WhenPriorityIsInvalid()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new TicketsController(context);
+
+        // Act
+        var result = await controller.GetTickets(
+            null,
+            (TicketPriority)999,
+            null
+        );
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+    }
+
     //The API returns 204 and the ticket's status is actually updated in the database
     [Fact]
     public async Task UpdateTicketStatus_ShouldUpdateStatus_WhenTicketExists()           

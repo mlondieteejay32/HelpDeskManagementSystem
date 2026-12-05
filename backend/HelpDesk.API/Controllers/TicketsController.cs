@@ -38,6 +38,20 @@ public class TicketsController : ControllerBase
     public async Task<ActionResult<IEnumerable<Ticket>>> GetTickets(
         TicketStatus? status, TicketPriority? priority, string? assignedToUserId)      //Retrieves tickets
     {
+        // Validate status if provided
+        if (status.HasValue &&
+            !Enum.IsDefined(typeof(TicketStatus), status.Value))
+        {
+            return BadRequest("Invalid ticket status.");
+        }
+
+        // Validate priority if provided
+        if (priority.HasValue &&
+            !Enum.IsDefined(typeof(TicketPriority), priority.Value))
+        {
+            return BadRequest("Invalid ticket priority.");
+        }
+
         var query = _context.Tickets                    //Accesses the Ticket table through Entity Framework
             .AsNoTracking()                             //Avoids tracking retirieved records when i only need to read them
             //.ToListAsync();                             //Retrieves all tickets and converts them into a list
