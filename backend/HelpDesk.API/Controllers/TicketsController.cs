@@ -35,11 +35,34 @@ public class TicketsController : ControllerBase
     }
 
     [HttpGet]                   //Makes method repond to HTTP GET requests
-    public async Task<ActionResult<IEnumerable<Ticket>>> GetTickets()      //Retrieves tickets
+    public async Task<ActionResult<IEnumerable<Ticket>>> GetTickets(
+        TicketStatus? status, TicketPriority? priority, string? assignedToUserId)      //Retrieves tickets
     {
-        var tickets = await _context.Tickets            //Accesses the Ticket table through Entity Framework
+        var query = _context.Tickets                    //Accesses the Ticket table through Entity Framework
             .AsNoTracking()                             //Avoids tracking retirieved records when i only need to read them
-            .ToListAsync();                             //Retrieves all tickets and converts them into a list
+            //.ToListAsync();                             //Retrieves all tickets and converts them into a list
+            .AsQueryable();                              //Allows for further filtering of the tickets
+
+        //Filter tickets by status if provided
+        if (status.HasValue)
+        {
+            query = query.Where(t => t.Status == status.Value);
+        }
+
+        //Filter tickets by priority if provided
+        if (priority.HasValue)
+        {
+            query = query.Where(t => t.Priority == priority.Value);
+        }
+
+        //Filter tickets by assigned staff ID if provided
+        if (!string.IsNullOrWhiteSpace(assignedToUserId))
+        {
+            query = query.Where(t => t.AssignedToUserId == assignedToUserId);
+        }
+
+        //Retrieve the filtered tickets
+        var tickets = await query.ToListAsync();
 
         return Ok(tickets);
     }

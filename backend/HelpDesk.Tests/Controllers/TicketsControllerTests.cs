@@ -36,7 +36,7 @@ public class TicketControllerTests
         var controller = new TicketsController(context);
 
         //Act
-        var result = await controller.GetTickets();
+        var result = await controller.GetTickets(null, null, null); // No filters applied
 
         //Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -87,6 +87,123 @@ public class TicketControllerTests
 
         //Assert
         Assert.IsType<NotFoundResult>(result.Result);
+    }
+
+    [Fact]
+    public async Task GetTickets_ShouldReturnOnlyTicketsWithMatchingStatus()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        context.Tickets.AddRange(
+            new Ticket("Open ticket", "Description 1", "USER001")
+            {
+                Status = TicketStatus.Open
+            },
+            new Ticket("In progress ticket", "Description 2", "USER002")
+            {
+                Status = TicketStatus.InProgress
+            }
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        // Act
+        var result = await controller.GetTickets(
+            TicketStatus.Open,
+            null,
+            null
+        );
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+
+        var tickets = Assert.IsAssignableFrom<IEnumerable<Ticket>>(
+            okResult.Value
+        );
+
+        Assert.Single(tickets);
+        Assert.Equal(TicketStatus.Open, tickets.First().Status);
+    }
+
+    [Fact]
+    public async Task GetTickets_ShouldReturnOnlyTicketsWithMatchingPriority()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        context.Tickets.AddRange(
+            new Ticket("Low priority", "Description 1", "USER001")
+            {
+                Priority = TicketPriority.Low
+            },
+            new Ticket("Critical priority", "Description 2", "USER002")
+            {
+                Priority = TicketPriority.Critical
+            }
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        // Act
+        var result = await controller.GetTickets(
+            null,
+            TicketPriority.Critical,
+            null
+        );
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+
+        var tickets = Assert.IsAssignableFrom<IEnumerable<Ticket>>(
+            okResult.Value
+        );
+
+        Assert.Single(tickets);
+        Assert.Equal(TicketPriority.Critical, tickets.First().Priority);
+    }
+
+    [Fact]
+    public async Task GetTickets_ShouldReturnOnlyTicketsAssignedToMatchingStaffMember()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        context.Tickets.AddRange(
+            new Ticket("Ticket 1", "Description 1", "USER001")
+            {
+                AssignedToUserId = "STAFF001"
+            },
+            new Ticket("Ticket 2", "Description 2", "USER002")
+            {
+                AssignedToUserId = "STAFF002"
+            }
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        // Act
+        var result = await controller.GetTickets(
+            null,
+            null,
+            "STAFF001"
+        );
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+
+        var tickets = Assert.IsAssignableFrom<IEnumerable<Ticket>>(
+            okResult.Value
+        );
+
+        Assert.Single(tickets);
+        Assert.Equal("STAFF001", tickets.First().AssignedToUserId);
     }
 
     //The API returns 204 and the ticket's status is actually updated in the database
