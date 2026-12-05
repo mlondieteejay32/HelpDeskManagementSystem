@@ -36,7 +36,7 @@ public class TicketControllerTests
         var controller = new TicketsController(context);
 
         //Act
-        var result = await controller.GetTickets(null, null, null); // No filters applied
+        var result = await controller.GetTickets(null, null, null, null); // No filters applied
 
         //Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -114,6 +114,7 @@ public class TicketControllerTests
         var result = await controller.GetTickets(
             TicketStatus.Open,
             null,
+            null,
             null
         );
 
@@ -153,6 +154,7 @@ public class TicketControllerTests
         var result = await controller.GetTickets(
             null,
             TicketPriority.Critical,
+            null,
             null
         );
 
@@ -165,6 +167,35 @@ public class TicketControllerTests
 
         Assert.Single(tickets);
         Assert.Equal(TicketPriority.Critical, tickets.First().Priority);
+    }
+
+    [Fact]
+    public async Task GetTickets_ShouldReturnOnlyTicketsWithMatchingTitle()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        context.Tickets.AddRange(
+            new Ticket("Computer will not start", "Description 1", "USER001"),
+            new Ticket("Printer is offline", "Description 2", "USER002")
+        );
+
+        await context.SaveChangesAsync();
+
+        var controller = new TicketsController(context);
+
+        // Act
+        var result = await controller.GetTickets(null, null, null, "Computer");
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+
+        var tickets = Assert.IsAssignableFrom<IEnumerable<Ticket>>(
+            okResult.Value
+        );
+
+        Assert.Single(tickets);
+        Assert.Contains("Computer", tickets.First().Title);
     }
 
     [Fact]
@@ -192,7 +223,8 @@ public class TicketControllerTests
         var result = await controller.GetTickets(
             null,
             null,
-            "STAFF001"
+            "STAFF001",
+            null
         );
 
         // Assert
@@ -217,6 +249,7 @@ public class TicketControllerTests
         var result = await controller.GetTickets(
             (TicketStatus)999,
             null,
+            null,
             null
         );
 
@@ -235,6 +268,7 @@ public class TicketControllerTests
         var result = await controller.GetTickets(
             null,
             (TicketPriority)999,
+            null,
             null
         );
 

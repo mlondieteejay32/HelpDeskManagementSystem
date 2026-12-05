@@ -36,7 +36,7 @@ public class TicketsController : ControllerBase
 
     [HttpGet]                   //Makes method repond to HTTP GET requests
     public async Task<ActionResult<IEnumerable<Ticket>>> GetTickets(
-        TicketStatus? status, TicketPriority? priority, string? assignedToUserId)      //Retrieves tickets
+        TicketStatus? status, TicketPriority? priority, string? assignedToUserId, string? searchTerm)      //Retrieves tickets
     {
         // Validate status if provided
         if (status.HasValue &&
@@ -73,6 +73,12 @@ public class TicketsController : ControllerBase
         if (!string.IsNullOrWhiteSpace(assignedToUserId))
         {
             query = query.Where(t => t.AssignedToUserId == assignedToUserId);
+        }
+
+        //Filter tickets by title if a search term is provided
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(t => t.Title.Contains(searchTerm));
         }
 
         //Retrieve the filtered tickets
